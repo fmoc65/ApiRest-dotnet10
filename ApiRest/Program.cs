@@ -1,3 +1,4 @@
+using ApiRest.Configurations;
 using ApiRest.Services;
 using ApiRest.Services.Implementations;
 
@@ -7,6 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 builder.Services.AddControllers();
+
+//adicionar string de conexão com o banco de dados
+builder.Services.AddDatabaseConfiguration(builder.Configuration); 
 
 builder.Services.AddScoped<IPersonService, PersonServiceImplementation>();
 

@@ -3,56 +3,61 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ApiRest.Model;
+using ApiRest.Model.Context;
 
 namespace ApiRest.Services.Implementations
 {
   public class PersonServiceImplementation : IPersonService
   {
+    private  MSSQLContext _context;
+
+    public PersonServiceImplementation(MSSQLContext context)
+    {
+      _context = context;
+    }
+    
     public List<Person> FindAll()
     {
-        List<Person> persons = new List<Person>();
-        for (int i = 0; i < 10; i++)
-        {
-            persons.Add(MockPerson());
-        }
-        return persons;
+        
+        return _context.Persons.ToList();
     }
 
     public Person FindById(long id)
     {
-      var person = MockPerson((int)id);
+      return _context.Persons.Find(id);
+      //return _context.Persons.FirstOrDefault(p => p.Id == id); 
       
-      return person; 
-      
+    }
+    public Person Create(Person person)
+    {
+      _context.Persons.Add(person);
+      _context.SaveChanges();
+      return person;
     }
 
 
     public Person Update(Person person)
     {
-      return person;
-    }
-    public Person Create(Person person)
-    {
-      person.Id = new Random().Next(1,1000);
+      var existingPerson = _context.Persons.Find(person.Id);
+      if (existingPerson == null)
+      {
+        return null;
+      }
+
+      _context.Entry(existingPerson).CurrentValues.SetValues(person);
+      _context.SaveChanges();
       return person;
     }
 
     public void Delete(long id)
     {
-      throw new NotImplementedException();
-    }
+      var existingPerson = _context.Persons.Find(id);
+      if (existingPerson == null)
+        return;
+            _context.Persons.Remove(existingPerson);
+      _context.SaveChanges();
 
-    private Person MockPerson(int id = 0)
-    {
-     var person =new Person
-     {
-          Id = id > 0 ? id : new Random().Next(1,1000),
-          FirstName = "John" + (id > 0 ? id.ToString() : "")    ,
-          LastName = "Doe",
-          Address = "123 Main St",
-          Gender = "Male"
-      };
-      return person;
     }
+    
   }
 }
